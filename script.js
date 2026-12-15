@@ -22,8 +22,8 @@ function updateList(type, amount, date, category) {
   amountEl.classList.add("transaction-amount");
   deleteEl.classList.add("transaction-delete");
 
-  iconEl.innerText = type === "income" ? "↑" : "↓";
-  iconEl.classList.add(type === "income" ? "income" : "expense");
+  iconEl.innerText = type === "Income" ? "↑" : "↓";
+  iconEl.classList.add(type === "Income" ? "income" : "expense");
 
   nameEl.innerText = category;
   dateEl.innerText = new Date(date).toLocaleDateString("en-US", {
@@ -32,10 +32,11 @@ function updateList(type, amount, date, category) {
     year: "numeric",
   });
 
-  amountEl.innerText = (type === "income" ? "+" : "-") + "$" + amount;
-  amountEl.classList.add(type === "income" ? "income" : "expense");
+  amountEl.innerText = (type === "Income" ? "+" : "-") + "$" + amount;
+  amountEl.classList.add(type === "Income" ? "income" : "expense");
 
   deleteEl.innerText = "x";
+  deleteEl.addEventListener("click", deleteTransaction);
 
   detailsEl.appendChild(nameEl);
   detailsEl.appendChild(dateEl);
@@ -45,6 +46,16 @@ function updateList(type, amount, date, category) {
   itemEl.appendChild(deleteEl);
 
   transaction_list.prepend(itemEl);
+}
+
+function deleteTransaction(event) {
+  const btn = event.currentTarget;
+  const itemEl = btn.closest(".transaction-item");
+  const index = Array.from(transaction_list.children).indexOf(itemEl);
+  all_transaction.splice(index, 1);
+  updateBalance();
+
+  itemEl.remove();
 }
 
 function updateBalance() {
@@ -61,6 +72,10 @@ function updateBalance() {
       balance -= parseFloat(transaction.amount);
     }
   });
+
+  total_balance.innerText = "$" + balance;
+  total_income.innerText = "$" + income;
+  total_expense.innerText = "$" + expense;
 }
 
 transaction_form.addEventListener("submit", function (event) {
@@ -72,5 +87,7 @@ transaction_form.addEventListener("submit", function (event) {
 
   updateList(type, amount, date, category);
   all_transaction.unshift({ type, amount, date, category });
+  updateBalance();
+
   transaction_form.reset();
 });
